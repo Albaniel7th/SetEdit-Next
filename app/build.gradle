@@ -3,7 +3,7 @@ import com.android.build.OutputFile
 apply plugin: 'com.android.application'
 
 android {
-    namespace "io.github.muntashirakon.setedit"
+    namespace "io.github.Albaniel7th.setedit"
     compileSdk 34
 
     defaultConfig {
@@ -12,8 +12,12 @@ android {
         //noinspection ExpiredTargetSdkVersion
         targetSdk 37
         versionCode 7
-        versionName "7.14"
+        versionName "1.0.0"
         resourceConfigurations += ['en']
+    }
+
+    buildFeatures {
+        buildConfig true
     }
 
     signingConfigs {

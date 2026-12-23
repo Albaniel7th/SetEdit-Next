@@ -6,7 +6,7 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent">
 
-    <io.github.muntashirakon.widget.AppBarLayout
+    <io.github.Albaniel7th.widget.AppBarLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:fitsSystemWindows="true">
@@ -16,9 +16,9 @@
             android:layout_width="match_parent"
             android:layout_height="?attr/actionBarSize"
             android:title="@string/app_title" />
-    </io.github.muntashirakon.widget.AppBarLayout>
+    </io.github.Albaniel7th.widget.AppBarLayout>
 
-    <io.github.muntashirakon.widget.SwipeViewFlipper
+    <io.github.Albaniel7th.widget.SwipeViewFlipper
         android:id="@+id/page_flipper"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
@@ -117,7 +117,7 @@
                     android:layout_height="0dp"
                     android:layout_weight="1">
 
-                    <io.github.muntashirakon.widget.RecyclerView
+                    <io.github.Albaniel7th.widget.RecyclerView
                         android:id="@+id/recycler_view"
                         android:layout_width="match_parent"
                         android:layout_height="match_parent"
@@ -457,7 +457,7 @@
                 </com.google.android.material.card.MaterialCardView>
             </androidx.appcompat.widget.LinearLayoutCompat>
         </ScrollView>
-    </io.github.muntashirakon.widget.SwipeViewFlipper>
+    </io.github.Albaniel7th.widget.SwipeViewFlipper>
 
     <com.google.android.material.bottomnavigation.BottomNavigationView
         android:id="@+id/bottom_navigation"
