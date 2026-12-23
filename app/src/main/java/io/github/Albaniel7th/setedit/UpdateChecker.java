@@ -5,6 +5,7 @@ import android.net.Uri;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
+import org.json.JSONArray;
 import org.json.JSONException;
 import org.json.JSONObject;
 
@@ -41,11 +42,32 @@ public final class UpdateChecker {
                 release = new JSONObject(readResponse(input));
             }
             String tag = release.optString("tag_name", "");
-            String url = release.optString("html_url", "");
-            if (tag.isEmpty() || url.isEmpty()) throw new IOException("Release metadata is incomplete.");
+            String htmlUrl = release.optString("html_url", "");
+            String body = release.optString("body", "");
+            if (tag.isEmpty() || htmlUrl.isEmpty()) throw new IOException("Release metadata is incomplete.");
             if (compareVersions(tag, BuildConfig.VERSION_NAME) <= 0) return null;
-            validateReleaseUrl(url);
-            return new Release(tag, url);
+            validateReleaseUrl(htmlUrl);
+
+            String downloadUrl = htmlUrl;
+            JSONArray assets = release.optJSONArray("assets");
+            if (assets != null) {
+                for (int i = 0; i < assets.length(); i++) {
+                    JSONObject asset = assets.optJSONObject(i);
+                    if (asset != null) {
+                        String name = asset.optString("name", "");
+                        if (name.endsWith(".apk")) {
+                            String assetUrl = asset.optString("browser_download_url", "");
+                            if (!assetUrl.isEmpty()) {
+                                validateReleaseUrl(assetUrl);
+                                downloadUrl = assetUrl;
+                                break;
+                            }
+                        }
+                    }
+                }
+            }
+
+            return new Release(tag, htmlUrl, downloadUrl, body);
         } finally {
             connection.disconnect();
         }
@@ -101,10 +123,16 @@ public final class UpdateChecker {
         public final String tag;
         @NonNull
         public final String url;
+        @NonNull
+        public final String downloadUrl;
+        @NonNull
+        public final String body;
 
-        private Release(@NonNull String tag, @NonNull String url) {
+        private Release(@NonNull String tag, @NonNull String url, @NonNull String downloadUrl, @NonNull String body) {
             this.tag = tag;
             this.url = url;
+            this.downloadUrl = downloadUrl;
+            this.body = body;
         }
     }
 

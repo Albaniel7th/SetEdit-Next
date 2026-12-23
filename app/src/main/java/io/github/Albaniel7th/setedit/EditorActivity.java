@@ -403,7 +403,7 @@ public class EditorActivity extends AppCompatActivity implements SearchView.OnQu
     private void checkForUpdates(boolean userRequested) {
         long lastCheck = preferences.getLong("last_update_check", 0);
         if (updateCheckStarted) return;
-        if (!userRequested && System.currentTimeMillis() - lastCheck < 24L * 60L * 60L * 1000L) return;
+        if (!userRequested && System.currentTimeMillis() - lastCheck < 4L * 60L * 60L * 1000L) return;
         updateCheckStarted = true;
         if (userRequested) updateStatus.setText(R.string.update_checking);
         checkUpdatesButton.setEnabled(false);
@@ -416,34 +416,33 @@ public class EditorActivity extends AppCompatActivity implements SearchView.OnQu
                     updateCheckStarted = false;
                     checkUpdatesButton.setEnabled(true);
                     if (release == null) {
-                        updateStatus.setText(R.string.no_newer_release);
+                        if (userRequested) updateStatus.setText(R.string.no_newer_release);
                         return;
                     }
                     updateStatus.setText(getString(R.string.update_available_status, release.tag));
-                    String lastPrompted = preferences.getString("last_prompted_update", "");
-                    if (userRequested || !release.tag.equals(lastPrompted)) {
-                        preferences.edit().putString("last_prompted_update", release.tag).apply();
-                        showUpdateDialog(release);
-                    }
+                    showUpdateDialog(release);
                 });
             } catch (Exception e) {
                 e.printStackTrace();
-                preferences.edit().putLong("last_update_check", System.currentTimeMillis()).apply();
                 runOnUiThread(() -> {
                     if (isFinishing() || isChangingConfigurations()) return;
                     updateCheckStarted = false;
                     checkUpdatesButton.setEnabled(true);
-                    updateStatus.setText(R.string.update_check_failed);
+                    if (userRequested) updateStatus.setText(R.string.update_check_failed);
                 });
             }
         });
     }
 
     private void showUpdateDialog(@NonNull UpdateChecker.Release release) {
+        String message = getString(R.string.update_available_message, release.tag, BuildConfig.VERSION_NAME);
+        if (!TextUtils.isEmpty(release.body)) {
+            message += "\n\n" + release.body;
+        }
         new MaterialAlertDialogBuilder(this)
                 .setTitle(R.string.update_available_title)
-                .setMessage(getString(R.string.update_available_message, release.tag, BuildConfig.VERSION_NAME))
-                .setPositiveButton(R.string.view_update, (dialog, which) -> openExternalLink(release.url))
+                .setMessage(message)
+                .setPositiveButton(R.string.view_update, (dialog, which) -> openExternalLink(release.downloadUrl))
                 .setNegativeButton(R.string.update_later, null)
                 .show();
     }
@@ -499,10 +498,7 @@ public class EditorActivity extends AppCompatActivity implements SearchView.OnQu
                 adbDialog = null;
             }
         }
-        if (preferences.getBoolean("onboarding_completed", false)
-                && getPreferences(MODE_PRIVATE).getBoolean("has_warned", false)) {
-            checkForUpdates(false);
-        }
+        checkForUpdates(false);
     }
 
     @Override
